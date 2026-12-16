@@ -1,0 +1,22 @@
+name: Gitrank card
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: DavidSanSan110/fullpitch@v1
+        with:
+          # GITHUB_TOKEN scores public activity only.
+          token: ${{ secrets.GITHUB_TOKEN }}
+          output: gitrank-card.svg
+          layout: banner
+          commit_message: "Update gitrank card [skip ci]"
