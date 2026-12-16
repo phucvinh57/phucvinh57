@@ -1,4 +1,4 @@
-name: Gitrank card
+name: Gitranks cards
 
 on:
   schedule:
@@ -10,14 +10,25 @@ permissions:
   contents: write
 
 jobs:
-  card:
+  cards:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: DavidSanSan110/fullpitch@v1
-        with:
-          # GITHUB_TOKEN scores public activity only.
-          token: ${{ secrets.GITHUB_TOKEN }}
-          output: gitrank-card.svg
-          layout: banner
-          commit_message: "Update gitrank card [skip ci]"
+      - name: Download cards from gitranks.com
+        env:
+          USERNAME: ${{ github.repository_owner }}
+        run: |
+          mkdir -p gitranks
+          for card in profile-card rank language-rank tier month; do
+            for theme in light dark; do
+              curl -fsSL --retry 3 -o "gitranks/${card}-${theme}.svg" \
+                "https://gitranks.com/badge/user/${USERNAME}/${card}.svg?theme=${theme}"
+            done
+          done
+      - name: Commit cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gitranks
+          git diff --cached --quiet || git commit -m "Update gitranks cards [skip ci]"
+          git push
